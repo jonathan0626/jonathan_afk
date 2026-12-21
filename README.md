@@ -77,3 +77,8 @@ node --test tests/nui.test.cjs
 ```
 
 For a short in-game check, set `Config.afktime = 1` on a development server. Confirm one payout after a minute, then exit before the next payout. Repeat with a full inventory and restart the resource during a session. Check that movement, collision, damage settings and mouse focus return to their prior state. Restore the production interval when done.
+
+<p align="center">
+  <a href="https://github.com/jonathan0626#fivem-scripts"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/all-mobile.svg"><img width="100%" src="./docs/images/j-tech/all.svg" alt="J-Tech Scripts — All 12 FiveM scripts"></picture></a><br>
+  <a href="https://github.com/jonathan0626/jonathan_items"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/items-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/items.svg" alt="Item Packs — Preview and redeem"></picture></a><a href="https://github.com/jonathan0626/jonathan_storage"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/storage-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/storage.svg" alt="Linked Storage — One safe, many sites"></picture></a><a href="https://github.com/jonathan0626/jonathan_squad"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/squad-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/squad.svg" alt="Squad HQ — Teams and rankings"></picture></a>
+</p>
