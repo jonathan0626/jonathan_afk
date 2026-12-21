@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>掛機獎勵</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <aside id="hint" role="status" hidden>
+    <kbd id="enter">E</kbd>
+    <span id="instruction"></span>
+  </aside>
+  <main id="panel" aria-labelledby="title" hidden>
+    <header>
+      <h1 id="title"><span class="status"></span>掛機中</h1>
+      <span id="zone"></span>
+      <span id="compact-time" aria-label="距離下次獎勵"></span>
+      <button id="toggle" aria-expanded="true" aria-controls="details" aria-label="收合面板" title="收合面板">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="plus" d="M12 5v14"/></svg>
+      </button>
+    </header>
+    <div id="details">
+      <section class="clock" aria-label="獎勵倒數">
+        <svg class="sky" viewBox="0 0 368 152" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow"><stop stop-color="#61f9ee" stop-opacity=".38"/><stop offset="1" stop-color="#189aaf" stop-opacity="0"/></radialGradient>
+            <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#102435" stop-opacity="0"/><stop offset="1" stop-color="#257486"/></linearGradient>
+            <path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z"/>
+            <path id="pine" d="M0-34 5-19 3-20 8-10 5-12 10-2 1-4 1 0H-1V-4L-10-2-5-12-8-10-3-20-5-19Z"/>
+          </defs>
+          <rect width="368" height="152" fill="url(#haze)"/>
+          <ellipse cx="288" cy="53" rx="105" ry="79" fill="url(#glow)"/>
+          <g fill="#c3fffa">
+            <use href="#star" x="227" y="41"/><use href="#star" x="326" y="22"/>
+            <circle cx="249" cy="21" r="1.4"/><circle cx="347" cy="58" r="1.1"/>
+            <circle cx="196" cy="61" r="1"/><circle cx="243" cy="66" r="1.1"/>
+            <circle cx="202" cy="25" r=".8"/><circle cx="317" cy="51" r=".8"/>
+            <path d="M297 28a21 21 0 1 0 13 30 21 21 0 0 1-13-30" fill="#e0fff8"/>
+          </g>
+          <path fill="#317786" d="m143 117 47-30 21 9 27-19 18 11 18-9 8 3 26-15 28 12 32-17v82H143Z"/>
+          <path fill="#205066" d="m170 110 36-14 22 2 30-12 21 8 32-15 10 1 47-20v84H170Z"/>
+          <path fill="#14394b" d="m0 81 21-10 14 9 12-4 47 17 22-5 67 20 49-5 50-3 55-19 31 4v65H0Z"/>
+          <g fill="#102c3c">
+            <use href="#pine" x="338" y="104"/><use href="#pine" x="360" y="89"/><use href="#pine" x="317" y="111"/>
+            <path d="m0 87 55 13 45-3 86 16 53 2 55-11 74-22v70H0Z"/>
+          </g>
+          <g fill="#101d29">
+            <use href="#pine" x="295" y="123"/><use href="#pine" x="329" y="113"/>
+            <use href="#pine" transform="translate(350,110) scale(1.6)"/><use href="#pine" x="366" y="106"/>
+            <path d="m0 107 83 7 79 12 77-3 40-5 89-22v56H0Z"/>
+          </g>
+        </svg>
+        <h2>距離下次獎勵</h2>
+        <div id="time" role="timer">30:00</div>
+        <progress id="progress" value="0" max="1800" aria-label="本輪進度"></progress>
+      </section>
+      <div class="body">
+        <div class="reward">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C12 3 7 1 5.5 4S8 8 12 8Zm0 0c0-5 5-7 6.5-4S16 8 12 8Z"/></svg>
+          <span id="frequency"></span>
+          <ul id="items"></ul>
+        </div>
+        <div class="summary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+          本次已領取<span id="rounds" aria-live="polite"></span>
+        </div>
+        <div id="needs" class="summary" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6Z"/><path d="M9 12h6m-3-3v6"/></svg>
+          飢餓與口渴已暫停
+        </div>
+      </div>
+    </div>
+    <button id="stop" title="結束掛機 (Esc)" aria-keyshortcuts="Escape">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m6-13 5 5-5 5m5-5H9"/></svg>
+      <span>結束掛機</span><kbd>Esc</kbd>
+    </button>
+    <p id="error" role="alert" hidden>未能結束掛機，請再試一次。</p>
+  </main>
+</body>
+</html>
