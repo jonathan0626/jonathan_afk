@@ -1,0 +1,9 @@
+# Keep local server settings and archives out of the resource.
+*.cfg
+.env
+.env.*
+*.zip
+*.bak
+Thumbs.db
+.DS_Store
+html/logo.png
