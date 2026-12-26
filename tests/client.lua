@@ -62,9 +62,9 @@ end
 
 dofile('client/main.lua')
 
-local function call(name)
+local function call(name, id)
     local reply
-    nui[name]({}, function(value) assert(not reply) reply = value end)
+    nui[name]({ id = id }, function(value) assert(not reply) reply = value end)
     assert(reply == 'ok')
 end
 
@@ -79,7 +79,8 @@ end
 local function start()
     local id = request()
     send(65535, 'opened', id, 1)
-    assert(focused and panelVisible and frame.type == 'showAFK' and sent.name == 'jonathan_afk:ack' and sent.id == id)
+    assert(focused and panelVisible and frame.type == 'showAFK' and frame.id == id
+        and sent.name == 'jonathan_afk:ack' and sent.id == id)
     return id
 end
 
@@ -135,15 +136,20 @@ check(frame.rounds == 1 and frame.remaining == 10, 'server only round updates')
 send(65535, 'closed', id - 1)
 check(focused, 'stale close')
 hunger, thirst = 0, 0
-call('stopAFK')
+call('stopAFK', id)
+check(frame.id == id, 'hide message identifies the session that ended')
 check(closed() and hunger == 765432 and thirst == 345678 and sent.name == 'jonathan_afk:stop', 'manual exit')
 local after = frames
-call('stopAFK')
+call('stopAFK', id)
 call('ready')
 check(after == frames, 'idempotent exit and idle ready')
 
 frozen, invincible, colliding, statusOn = true, true, false, false
+local previous = id
 id = start()
+call('stopAFK', previous)
+call('stopAFK')
+check(focused and panelVisible and sent.name == 'jonathan_afk:ack', 'late and unscoped stop callbacks do not end a new session')
 check(not frame.protected, 'esx_status is optional')
 send(65535, 'closed', id, 'Ended')
 check(frozen and invincible and not colliding and not focused and message == 'Ended', 'retain preexisting flags')
@@ -155,10 +161,10 @@ tick(15000)
 check(closed(), 'server timeout releases focus')
 
 thirst, loaded = 333, false
-start()
+id = start()
 tick(0)
 local before = released
-call('stopAFK')
+call('stopAFK', id)
 loaded = true
 tick(100)
 check(released == before + 1 and closed() and frame.state == 'enter',

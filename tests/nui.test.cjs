@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const asset = name => readFileSync(join(__dirname, '..', 'html', name), 'utf8');
 const open = {
-  type: 'showAFK', zone: '協會｜掛機區', remaining: 1799, interval: 1800,
+  type: 'showAFK', id: 7, zone: '協會｜掛機區', remaining: 1799, interval: 1800,
   rounds: 0, protected: true, rewards: [{label: '掛機點數', count: 5}]
 };
 
@@ -31,13 +31,14 @@ function setup(reply = () => ({ok: true})) {
   document.getElementById = id => nodes[id];
   document.createElement = element;
   const calls = [];
+  const bodies = [];
   const timers = new Set();
   runInNewContext(asset('script.js'), {
     window, document,
     GetParentResourceName: () => 'test_afk',
     async fetch(url, options) {
       assert.equal(options.method, 'POST');
-      assert.equal(options.body, '{}');
+      bodies.push(JSON.parse(options.body));
       assert.ok(url.startsWith('https://test_afk/'));
       const action = url.split('/').pop();
       calls.push(action);
@@ -47,7 +48,7 @@ function setup(reply = () => ({ok: true})) {
     clearTimeout(fn) { timers.delete(fn); }
   });
   return {
-    nodes, calls, send: data => window.emit('message', {data}),
+    nodes, calls, bodies, send: data => window.emit('message', {data}),
     esc: repeat => document.emit('keydown', {key: 'Escape', repeat}),
     tick() { for (const fn of [...timers]) { timers.delete(fn); fn(); } }
   };
@@ -90,11 +91,11 @@ test('compact mode stays in sync, zero does not claim or invent a reward', () =>
   nodes.toggle.emit('click');
   assert.equal(nodes.details.hidden, true);
   assert.equal(nodes.toggle['aria-expanded'], 'false');
-  send({type: 'updateAFKTime', remaining: -1, rounds: 0});
+  send({type: 'updateAFKTime', id: 7, remaining: -1, rounds: 0});
   assert.equal(nodes['compact-time'].textContent, '00:00');
   assert.equal(nodes.progress.value, 1800);
   assert.equal(nodes.rounds.textContent, '0 次');
-  send({type: 'updateAFKTime', remaining: 1800, rounds: 1});
+  send({type: 'updateAFKTime', id: 7, remaining: 1800, rounds: 1});
   nodes.toggle.emit('click');
   assert.equal(nodes.time.textContent, '30:00');
   assert.equal(nodes.progress.value, 0);
@@ -128,7 +129,7 @@ test('close is idempotent and a new session starts expanded', () => {
   nodes.stop.emit('click');
   esc(false);
   assert.equal(nodes.stop.disabled, true);
-  send({type: 'hideAFK'});
+  send({type: 'hideAFK', id: 7});
   esc(false);
   assert.deepEqual(calls, ['ready', 'stopAFK']);
   assert.equal(nodes.panel.hidden, true);
@@ -154,10 +155,24 @@ test('a lost close reply allows retry and a late failure cannot disturb a new se
   await new Promise(setImmediate);
   assert.equal(nodes.error.hidden, true);
   assert.equal(nodes.stop.disabled, true);
-  send({type:'hideAFK'});
+  send({type:'hideAFK', id:7});
   send(open);
   fail();
   await new Promise(setImmediate);
   assert.equal(nodes.error.hidden, true);
   assert.deepEqual(calls, ['ready', 'stopAFK', 'stopAFK']);
+});
+
+test('late ticks and closes cannot interrupt another session or change its stop ticket', () => {
+  const {nodes, bodies, send, esc} = setup();
+  send(open);
+  esc(false);
+  send({...open, id: 8, remaining: 60});
+  send({type:'updateAFKTime', id:7, remaining:0});
+  send({type:'hideAFK', id:7});
+  assert.equal(nodes.panel.hidden, false);
+  assert.equal(nodes.stop.disabled, false);
+  assert.equal(nodes.time.textContent, '01:00');
+  esc(false);
+  assert.deepEqual(bodies, [{}, {id:7}, {id:8}]);
 });
