@@ -6,13 +6,14 @@ const toggle = byId('toggle');
 const stopButton = byId('stop');
 const progress = byId('progress');
 let pendingStop;
+let sessionId;
 let readyAttempts = 0;
 
-async function post(action) {
+async function post(action, body = {}) {
   const response = await fetch('https://' + GetParentResourceName() + '/' + action, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: '{}'
+    body: JSON.stringify(body)
   });
   if (!response.ok) throw new Error('NUI callback failed');
 }
@@ -44,15 +45,15 @@ function requestStop() {
   };
   const timer = setTimeout(retry, 3000);
   pendingStop = timer;
-  post('stopAFK').catch(retry);
+  post('stopAFK', {id: sessionId}).catch(retry);
 }
 
 function clock(seconds) {
   return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
 
-function tick({remaining, rounds}) {
-  if (panel.hidden || !Number.isInteger(remaining)) return;
+function tick({id, remaining, rounds}) {
+  if (panel.hidden || id !== sessionId || !Number.isInteger(remaining)) return;
   const left = Math.max(0, Math.min(progress.max, remaining));
   progress.value = progress.max - left;
   byId('time').textContent = byId('compact-time').textContent = clock(left);
@@ -63,7 +64,8 @@ function tick({remaining, rounds}) {
 }
 
 function show(data) {
-  if (!Number.isInteger(data.interval) || data.interval <= 0 ||
+  if (!Number.isSafeInteger(data.id) || data.id <= 0 ||
+      !Number.isInteger(data.interval) || data.interval <= 0 ||
       !Number.isInteger(data.remaining) || !Array.isArray(data.rewards)) return;
   const items = data.rewards.filter(r => r && typeof r.label === 'string' &&
     Number.isInteger(r.count) && r.count > 0);
@@ -83,7 +85,8 @@ function show(data) {
     (seconds ? ' ' + seconds + ' 秒' : '');
   byId('zone').textContent = typeof data.zone === 'string' ? data.zone : '';
   byId('needs').hidden = data.protected !== true;
-  if (panel.hidden) {
+  if (panel.hidden || sessionId !== data.id) {
+    sessionId = data.id;
     resetButton();
     setCompact(false);
     panel.hidden = false;
@@ -108,6 +111,8 @@ window.addEventListener('message', ({data}) => {
     case 'showAFK': show(data); break;
     case 'updateAFKTime': tick(data); break;
     case 'hideAFK':
+      if (data.id !== sessionId) return;
+      sessionId = undefined;
       panel.hidden = true;
       resetButton();
       break;

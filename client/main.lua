@@ -49,7 +49,7 @@ local function display(current, now, full)
     local remaining = math.max(0, math.ceil((current.left - elapsed(now, current.sync)) / 1000))
     if not full and remaining == current.shown and current.rounds == current.shownRounds then return end
     current.shown, current.shownRounds = remaining, current.rounds
-    local data = { type = 'updateAFKTime', remaining = remaining, rounds = current.rounds }
+    local data = { type = 'updateAFKTime', id = current.id, remaining = remaining, rounds = current.rounds }
     if full then
         data.type = 'showAFK'
         data.zone, data.interval = Config.locations[current.zone].name, AfkRules.interval
@@ -65,7 +65,7 @@ local function finish(notifyServer, message)
     if notifyServer then TriggerServerEvent(prefix .. 'stop', current.id) end
     if current.sync then
         SetNuiFocus(false, false)
-        SendNUIMessage({ type = 'hideAFK' })
+        SendNUIMessage({ type = 'hideAFK', id = current.id })
         local ped = current.ped
         if DoesEntityExist(ped) and NetworkGetNetworkIdFromEntity(ped) == current.netId then
             local animation = current.animation
@@ -143,8 +143,11 @@ RegisterNUICallback('ready', function(_, cb)
     cb('ok')
 end)
 
-RegisterNUICallback('stopAFK', function(_, cb)
-    finish(true)
+RegisterNUICallback('stopAFK', function(data, cb)
+    -- A late click or retry belongs only to the panel that issued it.
+    if session and session.sync and type(data) == 'table' and data.id == session.id then
+        finish(true)
+    end
     cb('ok')
 end)
 
